@@ -21,8 +21,9 @@ jobs:
           cd source
           cmake -E tar xvf ../uMario_Vita-source-ready.zip
           test -f CMakeLists.txt
-          perl -0pi -e 's/cmake_minimum_required\(VERSION 2\.82\)/cmake_minimum_required(VERSION 3.10)\nproject(uMario)/; s/\nproject\(uMario\)\ninclude/\ninclude/' CMakeLists.txt
+          perl -0pi -e 's/cmake_minimum_required\\(VERSION 2\\.82\\)/cmake_minimum_required(VERSION 3.10)\\nproject(uMario)/; s/\\nproject\\(uMario\\)\\ninclude/\\ninclude/; s/\\n\\tSDL2\\n/\\n\\tSDL2\\n\\tvitaGL\\n/; s/\\n\\tFLAC\\n/\\n\\tFLAC\\n\\topusfile\\n\\topus\\n\\txmp\\n/; s/\\n\\tSceMotion_stub\\n/\\n\\tSceMotion_stub\\n\\tSceIme_stub\\n/' CMakeLists.txt
           head -n 8 CMakeLists.txt
+          grep -A35 'target_link_libraries' CMakeLists.txt
 
       - name: Configure CMake
         run: cmake -S source -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
