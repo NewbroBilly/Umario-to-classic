@@ -8,33 +8,32 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: vitasdk/vitasdk:2026.08
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up VitaSDK
-        uses: vitasdk/setup-vitasdk@v1
-
-      - name: Inspect project files
+      - name: Unpack uMario source archive
         run: |
-          echo "Repository contents:"
-          find . -maxdepth 3 -type f | sort | head -300
+          test -f uMario_Vita-source-ready.zip
+          mkdir -p source
+          unzip -q uMario_Vita-source-ready.zip -d source
+          test -f source/CMakeLists.txt
 
       - name: Configure CMake
-        run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
+        run: cmake -S source -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
 
-      - name: Build
+      - name: Build VPK
         run: cmake --build build --parallel
 
-      - name: Locate VPK
-        run: |
-          find . -type f -name '*.vpk' -print
-          test -n "$(find . -type f -name '*.vpk' -print -quit)"
+      - name: Verify VPK
+        run: test -f build/uMario.vpk
 
       - name: Upload VPK artifact
         uses: actions/upload-artifact@v4
         with:
           name: uMario-Vita-VPK
-          path: '**/*.vpk'
+          path: build/uMario.vpk
           if-no-files-found: error
           retention-days: 14
