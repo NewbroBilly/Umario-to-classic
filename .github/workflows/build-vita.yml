@@ -27,7 +27,7 @@ jobs:
           s = p.read_text()
           s = s.replace("cmake_minimum_required(VERSION 2.82)", "cmake_minimum_required(VERSION 3.10)\nproject(uMario)", 1)
           s = s.replace("\nproject(uMario)\ninclude(", "\ninclude(", 1)
-          s = s.replace("\tSDL2\n", "\tSDL2\n\tvitaGL\n", 1)
+          s = s.replace("\tSDL2\n", "\tSDL2\n\tvitaGL\n\tvitashark\n\tSceShaccCgExt\n\tmathneon\n\tSceShaccCg_stub\n\tSceKernelDmacMgr_stub\n", 1)
           s = s.replace("\tFLAC\n", "\tFLAC\n\topusfile\n\topus\n\txmp\n", 1)
           s = s.replace("\tSceMotion_stub\n", "\tSceMotion_stub\n\tSceIme_stub\n", 1)
           p.write_text(s)
