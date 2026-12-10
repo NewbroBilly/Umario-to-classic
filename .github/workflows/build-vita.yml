@@ -14,12 +14,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unpack uMario source archive
+      - name: Unpack and prepare uMario source archive
         run: |
           test -f uMario_Vita-source-ready.zip
           mkdir -p source
-          unzip -q uMario_Vita-source-ready.zip -d source
-          test -f source/CMakeLists.txt
+          cd source
+          cmake -E tar xvf ../uMario_Vita-source-ready.zip
+          test -f CMakeLists.txt
+          perl -0pi -e 's/cmake_minimum_required\(VERSION 2\.82\)/cmake_minimum_required(VERSION 3.10)\nproject(uMario)/; s/\nproject\(uMario\)\ninclude/\ninclude/' CMakeLists.txt
+          head -n 8 CMakeLists.txt
 
       - name: Configure CMake
         run: cmake -S source -B build -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
