@@ -21,7 +21,17 @@ jobs:
           cd source
           cmake -E tar xvf ../uMario_Vita-source-ready.zip
           test -f CMakeLists.txt
-          perl -0pi -e 's/cmake_minimum_required\\(VERSION 2\\.82\\)/cmake_minimum_required(VERSION 3.10)\\nproject(uMario)/; s/\\nproject\\(uMario\\)\\ninclude/\\ninclude/; s/\\n\\tSDL2\\n/\\n\\tSDL2\\n\\tvitaGL\\n/; s/\\n\\tFLAC\\n/\\n\\tFLAC\\n\\topusfile\\n\\topus\\n\\txmp\\n/; s/\\n\\tSceMotion_stub\\n/\\n\\tSceMotion_stub\\n\\tSceIme_stub\\n/' CMakeLists.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("CMakeLists.txt")
+          s = p.read_text()
+          s = s.replace("cmake_minimum_required(VERSION 2.82)", "cmake_minimum_required(VERSION 3.10)\\nproject(uMario)", 1)
+          s = s.replace("\\nproject(uMario)\\ninclude(", "\\ninclude(", 1)
+          s = s.replace("\\tSDL2\\n", "\\tSDL2\\n\\tvitaGL\\n", 1)
+          s = s.replace("\\tFLAC\\n", "\\tFLAC\\n\\topusfile\\n\\topus\\n\\txmp\\n", 1)
+          s = s.replace("\\tSceMotion_stub\\n", "\\tSceMotion_stub\\n\\tSceIme_stub\\n", 1)
+          p.write_text(s)
+          PY
           head -n 8 CMakeLists.txt
           grep -A35 'target_link_libraries' CMakeLists.txt
 
